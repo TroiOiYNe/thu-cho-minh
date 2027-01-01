@@ -85,7 +85,7 @@ button[aria-pressed=true]{background:#f4ebdd;color:#34271f}
 dialog{border:0;padding:16px;background:#34271f;color:inherit;width:min(94vw,760px);border-radius:6px}dialog::backdrop{background:#000b}
 dialog video{width:100%;display:block;background:#000;min-height:200px}dialog div{display:flex;gap:10px;justify-content:center;padding-top:14px}
 @media(prefers-reduced-motion:reduce){#to.moi{animation:none}}
-.luu img{display:block;max-width:100%;max-height:68vh;margin:auto}#kho{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:44px}#kho button,#kho .nut{font-weight:400;background:#34271fd9}#kb{flex-basis:100%;text-shadow:0 1px 4px #1a0f08}
+.luu img{display:block;max-width:100%;max-height:68vh;margin:auto}#kho{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:44px}#kho button,#kho .nut{font-weight:400;background:#34271fd9}#kho .nut{position:relative;overflow:hidden}#kho .nut input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}#kb{flex-basis:100%;text-shadow:0 1px 4px #1a0f08}
 .w{padding-top:max(28px,env(safe-area-inset-top))}
 </style></head><body>
 <div class="w" id="ke">
@@ -133,7 +133,7 @@ function cat(i){if(cho[i])return cho[i];return cho[i]=(async()=>{try{while(db&&t
 /* ---- hộp thư ---- */
 function ke(){if(dang)return;const L=Object.entries({...xa,...rieng}).filter(([i])=>!dangxoa[i]).sort((a,b)=>(b[1].tao||0)-(a[1].tao||0));
  $('tr').hidden=!!L.length||!(tuoi||db===false);
- $('ds').replaceChildren(...L.map(([i,t])=>{const m=t.mau==='o'?'o':'x',a=document.createElement('a');a.className='the '+m;a.style.background='none';a.href='#thu-'+i;const s=document.createElement('span');s.className='bi '+m;s.style.display='block';
+ $('ds').replaceChildren(...L.map(([i,t])=>{const m=t.mau==='o'?'o':'x',a=document.createElement('a');a.className='the '+m;a.style.background='none';a.style.border='0';a.href='#thu-'+i;const s=document.createElement('span');s.className='bi '+m;s.style.display='block';
   const g=document.createElement('span');g.style.cssText='display:block;color:var(--i)'+(m==='x'?';padding:6px':'');
   if(t.anh){const im=new Image;im.className='anh'+(t.xua!==false?' xua':'');im.alt='';im.loading='lazy';im.src=nguon(t);g.append(im)}
   const b=document.createElement('b');b.textContent=t.cau||chu(t).trim().split('\n')[0]||'Chưa viết gì';
