@@ -128,7 +128,7 @@ try{for(let n=0;n<localStorage.length;n++){const k=localStorage.key(n);if(k.star
 const cho={},hen={},loi={};
 const trang=()=>{if(!dang)return;const t=lay(dang);$('tt').textContent=!t?'':loi[dang]?'Chưa cất được, đang giữ tạm trên máy này':rieng[dang]?(db===false?'Đang giữ tạm trên máy này':'Đang cất…'):'Đã cất'};
 function sua(i,o){rieng[i]={...lay(i),...o,sua:Date.now()};nho(i,rieng[i]);clearTimeout(hen[i]);hen[i]=setTimeout(()=>cat(i),700);trang()}
-function cat(i){if(cho[i])return cho[i];return cho[i]=(async()=>{try{while(db&&tuoi&&rieng[i]&&!dangxoa[i]){const t=rieng[i];await db.doc('thu/'+i).set({...t});delete loi[i];xa[i]=t;if(rieng[i]===t){delete rieng[i];nho(i)}}if(!rieng[i]&&bocu[i]){const c=bocu[i];delete bocu[i];for(const a of c)assets?.delete(a).catch(()=>{})}}catch(e){loi[i]=1;clearTimeout(hen[i]);hen[i]=setTimeout(()=>cat(i),15000)}finally{delete cho[i];trang();ke()}})()}
+function cat(i){if(cho[i])return cho[i];return cho[i]=(async()=>{try{while(db&&tuoi&&rieng[i]&&!dangxoa[i]){const t=rieng[i];await db.doc('thu/'+i).set({...t});delete loi[i];xa[i]=t;if(rieng[i]===t){delete rieng[i];nho(i)}}if(!rieng[i]&&bocu[i]){const c=bocu[i];delete bocu[i];for(const a of c)assets?.delete(a).catch(()=>{})}}catch(e){loi[i]=1;clearTimeout(hen[i]);hen[i]=setTimeout(()=>cat(i),2000)}finally{delete cho[i];trang();ke()}})()}
 
 /* ---- hộp thư ---- */
 function ke(){if(dang)return;const L=Object.entries({...xa,...rieng}).filter(([i])=>!dangxoa[i]).sort((a,b)=>(b[1].tao||0)-(a[1].tao||0));

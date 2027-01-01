@@ -1,8 +1,10 @@
 /* Kho cất thư ngay trong máy (IndexedDB). Không có máy chủ nào nhận thư hay ảnh. */
 {
-const mo=new Promise((r,j)=>{const q=indexedDB.open('thu-cho-minh',1);q.onupgradeneeded=()=>{q.result.createObjectStore('thu');q.result.createObjectStore('anh')};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
-const lam=async(b,m,f)=>{const d=await mo;return new Promise((r,j)=>{const t=d.transaction(b,m),q=f(t.objectStore(b));t.oncomplete=()=>r(q?.result);t.onerror=t.onabort=()=>j(t.error||q?.error)})};
-const het=async b=>{const d=await mo;return new Promise((r,j)=>{const R=[],q=d.transaction(b).objectStore(b).openCursor();q.onsuccess=()=>{const c=q.result;if(c){R.push([c.key,c.value]);c.continue()}else r(R)};q.onerror=()=>j(q.error)})};
+/* iPhone hay tự ngắt kết nối kho khi app nằm nền: hỏng thì mở lại kết nối rồi làm lại */
+let cx=null;const mo=()=>cx??=new Promise((r,j)=>{const q=indexedDB.open('thu-cho-minh',1);q.onupgradeneeded=()=>{q.result.createObjectStore('thu');q.result.createObjectStore('anh')};q.onsuccess=()=>{const d=q.result;d.onclose=()=>{cx=null};d.onversionchange=()=>{d.close();cx=null};r(d)};q.onerror=()=>{cx=null;j(q.error)}});
+const benBi=f=>async(...a)=>{for(let k=0;;k++)try{return await f(...a)}catch(e){if(k>2||/Quota|DataClone/.test(e?.name))throw e;const c=cx;cx=null;c?.then(d=>d.close()).catch(()=>{});await new Promise(r=>setTimeout(r,150*(k+1)))}};
+const lam=benBi(async(b,m,f)=>{const d=await mo();return new Promise((r,j)=>{const t=d.transaction(b,m),q=f(t.objectStore(b));t.oncomplete=()=>r(q?.result);t.onerror=t.onabort=()=>j(t.error||q?.error)})});
+const het=benBi(async b=>{const d=await mo();return new Promise((r,j)=>{const R=[],t=d.transaction(b),q=t.objectStore(b).openCursor();q.onsuccess=()=>{const c=q.result;if(c){R.push([c.key,c.value]);c.continue()}else r(R)};q.onerror=()=>j(q.error);t.onabort=()=>j(t.error)})});
 /* ảnh cất dạng ArrayBuffer: Safari cũ hay làm hỏng Blob trong IndexedDB */
 const U=window.anhTrongMay={};const url=(id,v)=>U[id]=URL.createObjectURL(new Blob([v.du],{type:v.loai}));
 const san=het('anh').then(L=>L.forEach(([i,v])=>url(i,v)));san.catch(()=>{});
@@ -16,7 +18,7 @@ const luu=({filename,data})=>new Promise(r=>{const f=new File([data],filename,{t
  if(f.type.startsWith('image/')){const i=new Image;i.src=u;i.alt='';D.append(i)}const h=document.createElement('div'),a=document.createElement('button'),b=document.createElement('button');a.textContent='Lưu vào máy';a.className='chinh';b.textContent='Đóng';h.append(b,a);D.append(h);document.body.append(D);
  const tai=()=>{const l=document.createElement('a');l.href=u;l.download=filename;l.click()};
  a.onclick=async()=>{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return;tai()}}else tai();D.close()};b.onclick=()=>D.close();D.onclose=()=>{D.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);r({status:'saved'})};D.showModal()});
-window.claude={use:async n=>{if(n==='db'||n==='assets')await mo;return{db,assets,downloads:{save:luu}}[n]||null}};
+window.claude={use:async n=>{if(n==='db'||n==='assets')await benBi(mo)();return{db,assets,downloads:{save:luu}}[n]||null}};
 /* sao lưu cả hộp thư thành một tệp, và mở lại tệp đó trên máy khác */
 const b64=b=>{const v=new Uint8Array(b);let s='';for(let i=0;i<v.length;i+=32768)s+=String.fromCharCode(...v.subarray(i,i+32768));return btoa(s)};
 window.saoLuu=async()=>{const thu=await het('thu'),anh=(await het('anh')).map(([i,v])=>[i,{loai:v.loai,du:b64(v.du)}]),d=new Date;await luu({filename:`Hop thu ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,data:new Blob([JSON.stringify({loai:'thu-cho-minh',ban:1,thu,anh})],{type:'application/json'})})};
